@@ -28,7 +28,7 @@ class _PlotState extends State<Plot> {
 
   @override
   Widget build(BuildContext context) {
-    List<ChartSeries> lineSeries = [];
+    List<CartesianSeries> lineSeries = [];
     for (var s in widget.series.where((s) => s.records.isNotEmpty)) {
       lineSeries.add(FastLineSeries<Record, DateTime>(
         animationDuration: 0,
@@ -51,13 +51,13 @@ class _PlotState extends State<Plot> {
           position: LegendPosition.bottom),
       primaryXAxis: DateTimeAxis(
         dateFormat: DateFormat.E("fr").add_Hm(),
-        visibleMinimum: axisVisibleMin,
-        visibleMaximum: axisVisibleMax,
+        initialVisibleMinimum: axisVisibleMin,
+        initialVisibleMaximum: axisVisibleMax,
         plotBands: [
           PlotBand(
             isVisible: true,
             isRepeatable: true,
-            color: Theme.of(context).colorScheme.surfaceVariant,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             repeatEvery: 24,
             size: 11,
             sizeType: DateTimeIntervalType.hours,
