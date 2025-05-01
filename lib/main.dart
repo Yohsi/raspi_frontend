@@ -41,8 +41,7 @@ class MyApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
         themeMode: themeMode,
-        home:
-            const HomePage(),
+        home: const HomePage(),
       ),
     );
   }
@@ -59,9 +58,9 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late Api api;
-  List<Series> series = [];
-  DateTime start = DateTime.now().subtract(const Duration(days: 2));
-  DateTime end = DateTime.now();
+  Map<String, Series> series = {};
+  Map<String, DateTime> start = {};
+  Map<String, DateTime> end = {};
 
   @override
   void initState() {
@@ -70,35 +69,62 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> fetchSeries() async {
+    DateTime defaultStart = DateTime.now().subtract(const Duration(days: 2));
+    DateTime defaultEnd = DateTime.now();
+
     var host = await SettingsSaving.loadServerUrl() ?? "";
     var credentials = await SettingsSaving.loadServerCredentials();
     api = Api(host: host, credentials: credentials);
-    series = await api.fetchSeries();
+    for (var s in await api.fetchSeries()) {
+      series[s.id] = s;
+      start[s.unit] = defaultStart;
+      end[s.unit] = defaultEnd;
+    }
     var records = await api.fetchRecords(
-        start, end, series.map((s) => s.id).toList(growable: false));
+        defaultStart, defaultEnd, series.keys.toList(growable: false));
+
     setState(() {
-      for (int i = 0; i < records.length; i++) {
-        series[i].records = records[i];
+      for (var entry in records.entries) {
+        series[entry.key]!.records = entry.value;
       }
     });
   }
-  
+
   Future<void> updateSeries() async {
-    DateTime start = DateTime.now().subtract(const Duration(days: 2));
-    DateTime end = DateTime.now();
+    DateTime defaultStart = DateTime.now().subtract(const Duration(days: 2));
+    DateTime defaultEnd = DateTime.now();
+
+    start.updateAll((key, value) => defaultStart);
+    end.updateAll((key, value) => defaultEnd);
 
     var records = await api.fetchRecords(
-        start, end, series.map((s) => s.id).toList(growable: false));
+        defaultStart, defaultEnd, series.keys.toList(growable: false));
+
     setState(() {
-      for (int i = 0; i < records.length; i++) {
-        series[i].records = records[i];
+      for (var entry in records.entries) {
+        series[entry.key]!.records = entry.value;
+      }
+    });
+  }
+
+  Future<void> fetchPreviousDay(String unit) async {
+    var filteredSeries = series.entries
+        .where((entry) => entry.value.unit == unit)
+        .map((entry) => entry.key)
+        .toList(growable: false);
+    var newStart = start[unit]!.subtract(const Duration(days: 1));
+    var records = await api.fetchRecords(newStart, start[unit]!, filteredSeries);
+    setState(() {
+      start[unit] = newStart;
+      for (var entry in records.entries) {
+        series[entry.key]!.records.insertAll(0, entry.value);
       }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    var units = series.map((s) => s.unit).toSet();
+    var units = series.values.map((s) => s.unit).toSet();
     return Scaffold(
       appBar: AppBar(
         title: const Text("Température"),
@@ -128,15 +154,19 @@ class _HomePageState extends State<HomePage> {
       ),
       body: GridView.count(
           crossAxisCount: 2,
-          childAspectRatio: 2.2,
+          childAspectRatio: 2,
           children: units
               .map(
                 (unit) => Card(
                   clipBehavior: Clip.none,
                   child: Plot(
-                      series: series.where((s) => s.unit == unit),
-                      start: start,
-                      end: end),
+                    series: series.values.where((s) => s.unit == unit),
+                    start: start[unit]!,
+                    end: end[unit]!,
+                    fetchPreviousDay: () {
+                      fetchPreviousDay(unit);
+                    },
+                  ),
                 ),
               )
               .toList(growable: false)),

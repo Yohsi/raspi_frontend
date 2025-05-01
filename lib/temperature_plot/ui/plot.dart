@@ -10,11 +10,13 @@ class Plot extends StatefulWidget {
       {super.key,
       required this.series,
       required this.start,
-      required this.end});
+      required this.end,
+      required this.fetchPreviousDay});
 
   final Iterable<Series> series;
   final DateTime start;
   final DateTime end;
+  final Function() fetchPreviousDay;
 
   @override
   State<Plot> createState() => _PlotState();
@@ -93,6 +95,7 @@ class _PlotState extends State<Plot> {
           enablePanning: true,
           zoomMode: ZoomMode.x),
       onActualRangeChanged: onActualRangeChanged,
+      loadMoreIndicatorBuilder: getLoadMoreViewBuilder,
       series: lineSeries,
       // loadMoreIndicatorBuilder:
       //     (BuildContext context, ChartSwipeDirection direction) =>
@@ -128,12 +131,13 @@ class _PlotState extends State<Plot> {
   }
 
 // todo: use FutureBuilder
-// Widget getLoadMoreViewBuilder(
-//     BuildContext context, ChartSwipeDirection direction) {
-//   if (direction == ChartSwipeDirection.start) {
-//     isLoadingMore = true;
-//     fetchPreviousDay();
-//     return const CircularProgressIndicator();
-//   }
-// }
+  Widget getLoadMoreViewBuilder(
+      BuildContext context, ChartSwipeDirection direction) {
+    if (direction == ChartSwipeDirection.start) {
+      isLoadingMore = true;
+      widget.fetchPreviousDay();
+      return const CircularProgressIndicator();
+    }
+    return SizedBox.fromSize(size: Size.zero);
+  }
 }
