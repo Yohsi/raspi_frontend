@@ -191,7 +191,7 @@ class _TemperaturePlotState extends State<TemperaturePlot> {
     return bands;
   }
 
-  onActualRangeChanged(ActualRangeChangedArgs args) {
+  void onActualRangeChanged(ActualRangeChangedArgs args) {
     if (args.orientation == AxisOrientation.horizontal) {
       if (!isLoadingMore) {
         axisVisibleMin = DateTime.fromMillisecondsSinceEpoch(args.visibleMin);

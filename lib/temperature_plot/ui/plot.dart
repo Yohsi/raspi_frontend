@@ -109,7 +109,7 @@ class _PlotState extends State<Plot> {
     return bands;
   }
 
-  onActualRangeChanged(ActualRangeChangedArgs args) {
+  void onActualRangeChanged(ActualRangeChangedArgs args) {
     if (args.orientation == AxisOrientation.horizontal) {
       if (isLoadingMore) {
         isLoadingMore = false;
