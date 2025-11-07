@@ -79,7 +79,7 @@ class _TemperaturePlotState extends State<TemperaturePlot> {
 
   @override
   Widget build(BuildContext context) {
-    List<ChartSeries> lineSeries = [];
+    List<CartesianSeries> lineSeries = [];
     for (var kv in series.entries) {
       lineSeries.add(FastLineSeries<Record, DateTime>(
         animationDuration: 0,
@@ -99,13 +99,13 @@ class _TemperaturePlotState extends State<TemperaturePlot> {
     return SfCartesianChart(
       primaryXAxis: DateTimeAxis(
         dateFormat: DateFormat.E("fr").add_Hm(),
-        visibleMinimum: axisVisibleMin,
-        visibleMaximum: axisVisibleMax,
+        initialVisibleMinimum: axisVisibleMin,
+        initialVisibleMaximum: axisVisibleMax,
         plotBands: [
           PlotBand(
             isVisible: true,
             isRepeatable: true,
-            color: Theme.of(context).colorScheme.surfaceVariant,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             repeatEvery: 24,
             size: 11,
             sizeType: DateTimeIntervalType.hours,
@@ -126,7 +126,7 @@ class _TemperaturePlotState extends State<TemperaturePlot> {
           enable: true,
           activationMode: ActivationMode.singleTap,
           shouldAlwaysShow: false,
-          tooltipDisplayMode: TrackballDisplayMode.nearestPoint,
+          tooltipDisplayMode: TrackballDisplayMode.groupAllPoints,
           markerSettings: const TrackballMarkerSettings(
             markerVisibility: TrackballVisibilityMode.visible,
           ),
@@ -140,7 +140,7 @@ class _TemperaturePlotState extends State<TemperaturePlot> {
           enableDoubleTapZooming: true,
           enablePanning: true,
           zoomMode: ZoomMode.x),
-      onActualRangeChanged: onActualRangeChanged,
+      // onActualRangeChanged: onActualRangeChanged,
       series: lineSeries,
       loadMoreIndicatorBuilder:
           (BuildContext context, ChartSwipeDirection direction) =>

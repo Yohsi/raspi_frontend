@@ -92,4 +92,20 @@ class Api {
     Iterable decoded = jsonDecode(resp.body);
     return decoded.map((e) => Series.fromJson(e)).toList(growable: false);
   }
+
+  Future<List<String>> fetchSeriesNames() async {
+    var resp = await client.get(
+      Uri.parse('$host/series_def'),
+      headers: credentials?.generateAuthorizationHeader(),
+    );
+
+    if (resp.statusCode != 200) {
+      var code = resp.statusCode;
+      var body = resp.body;
+      throw Exception('Failed to fetch series names: $code ($body)');
+    }
+
+    Iterable decoded = jsonDecode(resp.body);
+    return decoded.map((e) => e["name"] as String).toList(growable: false);
+  }
 }

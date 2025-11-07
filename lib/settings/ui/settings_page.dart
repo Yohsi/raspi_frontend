@@ -5,7 +5,7 @@ import 'package:theme_mode_handler/theme_mode_handler.dart';
 import '../settings_saving/theme_saver.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({Key? key}) : super(key: key);
+  const SettingsPage({super.key});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -17,6 +17,12 @@ class _SettingsPageState extends State<SettingsPage> {
       TextEditingController();
   final TextEditingController serverPasswordController =
       TextEditingController();
+
+  Future<String> loadServerUrl() async {
+    var url = await SettingsSaving.loadServerUrl();
+    serverUrlController.text = url ?? '';
+    return url ?? '';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +37,9 @@ class _SettingsPageState extends State<SettingsPage> {
             ListTile(
               title: const Text("Adresse du serveur"),
               subtitle: FutureBuilder(
-                  future: SettingsSaving.loadServerUrl(),
+                  future: loadServerUrl(),
                   builder: (context, snapshot) {
-                    if (snapshot.hasData) {
-                      serverUrlController.text = snapshot.data ?? '';
-                      return Text(snapshot.data ?? '');
-                    } else {
-                      return const Text('');
-                    }
+                    return Text(snapshot.data ?? '');
                   }),
               onTap: () {
                 showDialog(
@@ -142,7 +143,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
 class ThemePickerDialog extends StatelessWidget {
   /// Creates a `ThemePickerDialog`.
-  const ThemePickerDialog({Key? key}) : super(key: key);
+  const ThemePickerDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
