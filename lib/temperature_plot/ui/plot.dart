@@ -24,9 +24,10 @@ class Plot extends StatefulWidget {
 
 class _PlotState extends State<Plot> {
   // Map<String, ChartSeriesController> seriesControllers = {};
+  bool canLoadMore = true;
   bool isLoadingMore = false;
-  double? oldVisibleMin;
-  double? oldVisibleMax;
+  DateTime oldVisibleMin = DateTime.now().subtract(const Duration(days: 1));
+  DateTime oldVisibleMax = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +54,9 @@ class _PlotState extends State<Plot> {
           position: LegendPosition.bottom),
       primaryXAxis: DateTimeAxis(
         dateFormat: DateFormat.E("fr").add_Hm(),
-        initialVisibleMinimum: DateTime.now().subtract(const Duration(days: 1)),
-        initialVisibleMaximum: DateTime.now(),
-        plotBands: generatePlotBands(widget.start, widget.end),
+        initialVisibleMinimum: oldVisibleMin,
+        initialVisibleMaximum: oldVisibleMax,
+        plotBands: generatePlotBands(oldVisibleMin, oldVisibleMax),
       ),
       primaryYAxis: NumericAxis(
         autoScrollingMode: AutoScrollingMode.start,
@@ -84,9 +85,6 @@ class _PlotState extends State<Plot> {
       onActualRangeChanged: onActualRangeChanged,
       loadMoreIndicatorBuilder: getLoadMoreViewBuilder,
       series: lineSeries,
-      // loadMoreIndicatorBuilder:
-      //     (BuildContext context, ChartSwipeDirection direction) =>
-      //         getLoadMoreViewBuilder(context, direction),
     );
   }
 
@@ -113,19 +111,24 @@ class _PlotState extends State<Plot> {
     if (args.orientation == AxisOrientation.horizontal) {
       if (isLoadingMore) {
         isLoadingMore = false;
-        args.visibleMin = oldVisibleMin;
-        args.visibleMax = oldVisibleMax;
+        args.visibleMin = oldVisibleMin.millisecondsSinceEpoch;
+        args.visibleMax = oldVisibleMax.millisecondsSinceEpoch;
+      } else {
+        canLoadMore = true;
+        oldVisibleMin =
+            DateTime.fromMillisecondsSinceEpoch(args.visibleMin.round());
+        oldVisibleMax =
+            DateTime.fromMillisecondsSinceEpoch(args.visibleMax.round());
       }
-      oldVisibleMin = args.visibleMin.toDouble();
-      oldVisibleMax = args.visibleMax.toDouble();
     }
   }
 
 // todo: use FutureBuilder
   Widget getLoadMoreViewBuilder(
       BuildContext context, ChartSwipeDirection direction) {
-    if (direction == ChartSwipeDirection.start && !isLoadingMore) {
+    if (direction == ChartSwipeDirection.start && canLoadMore) {
       isLoadingMore = true;
+      canLoadMore = false;
       widget.fetchPreviousDay();
       return const CircularProgressIndicator();
     }
