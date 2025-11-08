@@ -41,7 +41,7 @@ class Api {
     return values;
   }
 
-  Future<List<List<Record>>> fetchRecords(
+  Future<Map<String, List<Record>>> fetchRecords(
       DateTime from, DateTime to, List<String> seriesNames) async {
     var fromS = (from.millisecondsSinceEpoch / 1000).round();
     var toS = (to.millisecondsSinceEpoch / 1000).round();
@@ -54,7 +54,7 @@ class Api {
       ));
     }
     var resps = await Future.wait(futures);
-    List<List<Record>> values = [];
+    Map<String, List<Record>> values = {};
 
     for (int i = 0; i < resps.length; i++) {
       var resp = resps[i];
@@ -66,12 +66,13 @@ class Api {
         throw Exception('Failed to fetch series $seriesName: $code ($body)');
       }
 
-      values.add([]);
+      List<Record> series = [];
       for (var record in jsonDecode(resp.body)) {
         var t = record["timestamp"];
         var v = record["value"];
-        values[i].add(Record(timestamp: t, value: v));
+        series.add(Record(timestamp: t, value: v));
       }
+      values[seriesName] = series;
     }
     return values;
   }
@@ -90,5 +91,21 @@ class Api {
 
     Iterable decoded = jsonDecode(resp.body);
     return decoded.map((e) => Series.fromJson(e)).toList(growable: false);
+  }
+
+  Future<List<String>> fetchSeriesNames() async {
+    var resp = await client.get(
+      Uri.parse('$host/series_def'),
+      headers: credentials?.generateAuthorizationHeader(),
+    );
+
+    if (resp.statusCode != 200) {
+      var code = resp.statusCode;
+      var body = resp.body;
+      throw Exception('Failed to fetch series names: $code ($body)');
+    }
+
+    Iterable decoded = jsonDecode(resp.body);
+    return decoded.map((e) => e["name"] as String).toList(growable: false);
   }
 }
