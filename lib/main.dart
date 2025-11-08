@@ -48,9 +48,7 @@ class MyApp extends StatelessWidget {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({
-    super.key,
-  });
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -81,7 +79,10 @@ class _HomePageState extends State<HomePage> {
       end[s.category] = defaultEnd;
     }
     var records = await api.fetchRecords(
-        defaultStart, defaultEnd, series.keys.toList(growable: false));
+      defaultStart,
+      defaultEnd,
+      series.keys.toList(growable: false),
+    );
 
     setState(() {
       for (var entry in records.entries) {
@@ -98,7 +99,10 @@ class _HomePageState extends State<HomePage> {
     end.updateAll((key, value) => defaultEnd);
 
     var records = await api.fetchRecords(
-        defaultStart, defaultEnd, series.keys.toList(growable: false));
+      defaultStart,
+      defaultEnd,
+      series.keys.toList(growable: false),
+    );
 
     setState(() {
       for (var entry in records.entries) {
@@ -113,8 +117,11 @@ class _HomePageState extends State<HomePage> {
         .map((entry) => entry.key)
         .toList(growable: false);
     var newStart = start[category]!.subtract(const Duration(days: 1));
-    var records =
-        await api.fetchRecords(newStart, start[category]!, filteredSeries);
+    var records = await api.fetchRecords(
+      newStart,
+      start[category]!,
+      filteredSeries,
+    );
     setState(() {
       start[category] = newStart;
       for (var entry in records.entries) {
@@ -131,82 +138,93 @@ class _HomePageState extends State<HomePage> {
     var extSeries = series.values.where((s) => s.id == "ext_temp").firstOrNull;
 
     return DefaultTabController(
-        length: categories.length,
-        child: Scaffold(
-            appBar: AppBar(
-                title: const Text("Température"),
-                actions: [
-                  // IconButton(
-                  //   icon: const Icon(Icons.zoom_in_map_rounded),
-                  //   onPressed: () {
-                  //     context
-                  //         .read<TemperatureBloc>()
-                  //         .add(TemperatureRangeResetRequested());
-                  //   },
-                  // ),
-                  IconButton(
-                    icon: const Icon(Icons.refresh_rounded),
-                    onPressed: () {
-                      updateSeries();
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.settings_rounded),
-                    onPressed: () {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (context) => const SettingsPage()));
-                    },
-                  ),
-                ],
-                bottom: TabBar(
-                  tabs: categories.map((c) => Tab(text: c)).toList(),
-                )),
-            body: Column(
-              mainAxisSize: MainAxisSize.max,
+      length: categories.length,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("Température"),
+          actions: [
+            // IconButton(
+            //   icon: const Icon(Icons.zoom_in_map_rounded),
+            //   onPressed: () {
+            //     context
+            //         .read<TemperatureBloc>()
+            //         .add(TemperatureRangeResetRequested());
+            //   },
+            // ),
+            IconButton(
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: () {
+                updateSeries();
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.settings_rounded),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => const SettingsPage()),
+                );
+              },
+            ),
+          ],
+          bottom: TabBar(tabs: categories.map((c) => Tab(text: c)).toList()),
+        ),
+        body: Column(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Column(
                   children: [
-                    Column(
-                      children: [
-                        Text(intSeries?.name ?? "-",
-                            style: TextStyle(
-                                color: intSeries?.color ?? Colors.grey,
-                                fontSize: 16)),
-                        Text(
-                            "${intSeries?.records.lastOrNull?.value.toStringAsFixed(1) ?? "-.-"}°C",
-                            style: const TextStyle(fontSize: 24)),
-                      ],
+                    Text(
+                      intSeries?.name ?? "-",
+                      style: TextStyle(
+                        color: intSeries?.color ?? Colors.grey,
+                        fontSize: 16,
+                      ),
                     ),
-                    Column(
-                      children: [
-                        Text(extSeries?.name ?? "-",
-                            style: TextStyle(
-                                color: extSeries?.color ?? Colors.grey,
-                                fontSize: 16)),
-                        Text(
-                            "${extSeries?.records.lastOrNull?.value.toStringAsFixed(1) ?? "-.-"}°C",
-                            style: const TextStyle(fontSize: 24)),
-                      ],
+                    Text(
+                      "${intSeries?.records.lastOrNull?.value.toStringAsFixed(1) ?? "-.-"}°C",
+                      style: const TextStyle(fontSize: 24),
                     ),
                   ],
                 ),
-                Expanded(
-                  child: TabBarView(
-                    children: categories
-                        .map((c) => Plot(
-                              series:
-                                  series.values.where((s) => s.category == c),
-                              start: start[c]!,
-                              end: end[c]!,
-                              fetchPreviousDay: () {
-                                fetchPreviousDay(c);
-                              },
-                            ))
-                        .toList(),
-                  ),
-                )
+                Column(
+                  children: [
+                    Text(
+                      extSeries?.name ?? "-",
+                      style: TextStyle(
+                        color: extSeries?.color ?? Colors.grey,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      "${extSeries?.records.lastOrNull?.value.toStringAsFixed(1) ?? "-.-"}°C",
+                      style: const TextStyle(fontSize: 24),
+                    ),
+                  ],
+                ),
               ],
-            )));
+            ),
+            Expanded(
+              child: TabBarView(
+                children: categories
+                    .map(
+                      (c) => Plot(
+                        series: series.values.where((s) => s.category == c),
+                        start: start[c]!,
+                        end: end[c]!,
+                        fetchPreviousDay: () {
+                          fetchPreviousDay(c);
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
