@@ -133,8 +133,9 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     var categories = series.values.map((s) => s.category).toSet();
-    var intSeries =
-        series.values.where((s) => s.id == "ds18b20_temp").firstOrNull;
+    var intSeries = series.values
+        .where((s) => s.id == "ds18b20_int_temp")
+        .firstOrNull;
     var extSeries = series.values.where((s) => s.id == "ext_temp").firstOrNull;
 
     return DefaultTabController(
