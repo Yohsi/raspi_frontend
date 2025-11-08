@@ -6,7 +6,8 @@
 			"command": "flutter",
 			"args": [
 				"build",
-				"web"
+				"web",
+				"--wasm"
 			],
 			"group": "build",
 			"problemMatcher": [],
