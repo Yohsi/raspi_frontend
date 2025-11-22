@@ -1,12 +1,9 @@
 class Record {
-  final int timestamp;
+  final DateTime time;
   final double value;
 
-  Record({required this.timestamp, required this.value});
-
-  DateTime getTime() {
-    return DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
-  }
+  Record({required int timestamp, required this.value})
+    : time = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
 }
 
 // Map<String, List<Record>> normalizeSeries(Map<String, List<Record>> raw, DateTime from, DateTime to, Duration step) {
