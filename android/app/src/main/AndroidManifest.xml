@@ -2,7 +2,7 @@
     package="fr.simard.yohan.raspi_temp">
    <uses-permission android:name="android.permission.INTERNET" />
    <application
-        android:label="raspi_temp"
+        android:label="Raspi Temp"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

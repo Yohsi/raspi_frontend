@@ -11,8 +11,60 @@
 			],
 			"group": "build",
 			"problemMatcher": [],
-			"label": "flutter: flutter build web",
+			"label": "build web",
 			"detail": ""
+		},
+		{
+			"type": "flutter",
+			"command": "flutter",
+			"args": [
+				"build",
+				"apk"
+			],
+			"group": "build",
+			"problemMatcher": [],
+			"label": "build apk",
+			"detail": "",
+			"options": {
+				"env": {
+					"ANDROID_HOME": "/home/yohan/Documents/applis/android_sdk"
+				}
+			}
+		},
+		{
+			"type": "flutter",
+			"command": "flutter",
+			"args": [
+				"run"
+			],
+			"problemMatcher": [],
+			"label": "run",
+			"detail": ""
+		},
+		{
+			"type": "flutter",
+			"command": "flutter",
+			"args": [
+				"run"
+			],
+			"problemMatcher": [],
+			"label": "run",
+		},
+		{
+			"type": "flutter",
+			"command": "flutter",
+			"args": [
+				"run",
+				"-d",
+				"FP4",
+			],
+			"problemMatcher": [],
+			"label": "run FP4",
+			"options": {
+				"env": {
+					"ANDROID_HOME": "/home/yohan/Documents/applis/android_sdk"
+				}
+			}
 		}
 	]
 }

@@ -1,6 +1,6 @@
 {
-    "name": "raspi_temp",
-    "short_name": "raspi_temp",
+    "name": "Raspi Temp",
+    "short_name": "Raspi Temp",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
