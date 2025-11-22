@@ -1,4 +1,4 @@
-package com.example.raspi_temp_front
+package fr.simard.yohan.raspi_temp
 
 import io.flutter.embedding.android.FlutterActivity
 
