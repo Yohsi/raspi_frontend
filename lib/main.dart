@@ -167,7 +167,6 @@ class _HomePageState extends State<HomePage> {
               },
             ),
           ],
-          bottom: TabBar(tabs: categories.map((c) => Tab(text: c)).toList()),
         ),
         body: Column(
           mainAxisSize: MainAxisSize.max,
@@ -224,6 +223,9 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ],
+        ),
+        bottomNavigationBar: TabBar(
+          tabs: categories.map((c) => Tab(text: c)).toList(),
         ),
       ),
     );
